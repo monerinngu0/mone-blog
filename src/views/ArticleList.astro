@@ -1,29 +1,32 @@
 ---
-import { getSiteContent } from '../../lib/content';
-import TopicLinks from '../../components/TopicLinks.astro';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-
-const { articles, tutorials } = await getSiteContent();
+import type { Layout } from '../services/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TopicLinks from '../components/TopicLinks.astro';
+interface Props {
+    layout: Layout;
+}
+const { layout } = Astro.props;
+const { space } = layout;
+const { articles, seriesByArticle } = space;
 const isDev = import.meta.env.DEV;
-const tutorialArticleIds = new Set(
-    tutorials.flatMap((tutorial) => tutorial.chapters.map((article) => article.id)),
-);
 const standaloneArticleCount = articles.filter(
-    (article) => !tutorialArticleIds.has(article.id),
+    (article) => !seriesByArticle.has(article.id),
 ).length;
 ---
 
-<BaseLayout title="Articles" description="すべての記事">
+<BaseLayout layout={layout} title={space.labels.articles} description="すべての記事">
     <section class="shell page">
         <header>
-            <h1>記事さん</h1>
-            <p>キジ(鳥)です</p>
+            <h1>{space.labels.articles}</h1>
+            <p>{space.data.description}</p>
         </header>
 
-        <div class="article-filter">
-            <input id="standalone-only" type="checkbox" />
-            <label for="standalone-only">Tutorialに含まれない記事のみ</label>
-        </div>
+        {seriesByArticle.size > 0 && (
+            <div class="article-filter">
+                <input id="standalone-only" type="checkbox" />
+                <label for="standalone-only">シリーズに含まれない記事のみ</label>
+            </div>
+        )}
 
         {isDev && (
             <div class="article-filter">
@@ -32,16 +35,17 @@ const standaloneArticleCount = articles.filter(
             </div>
         )}
 
+        {!articles.length && <p>記事はまだありません。</p>}
         <div class="article-list">
             {articles.map((article) => (
                 <article
                     class="article-card content-row"
-                    data-in-tutorial={tutorialArticleIds.has(article.id) ? 'true' : undefined}
+                    data-in-series={seriesByArticle.has(article.id) ? 'true' : undefined}
                     data-draft={article.data.draft ? 'true' : undefined}
                 >
                     <TopicLinks topics={article.topics} />
                     <h2>
-                        <a class="content-row-link" href={`/articles/${article.id}/`}>
+                        <a class="content-row-link" href={article.href}>
                             {article.data.title}
                         </a>
                     </h2>
@@ -53,7 +57,7 @@ const standaloneArticleCount = articles.filter(
             ))}
         </div>
         {standaloneArticleCount === 0 && (
-            <p class="standalone-empty">Tutorialに含まれない記事はありません。</p>
+            <p class="standalone-empty">シリーズに含まれない記事はありません。</p>
         )}
     </section>
 </BaseLayout>
@@ -91,7 +95,7 @@ const standaloneArticleCount = articles.filter(
         user-select: none;
     }
 
-    .page:has(#standalone-only:checked) .article-card[data-in-tutorial='true'] {
+    .page:has(#standalone-only:checked) .article-card[data-in-series='true'] {
         display: none;
     }
 

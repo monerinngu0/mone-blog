@@ -1,28 +1,27 @@
 ---
-import { getSiteContent } from '../../lib/content';
-import TopicLinks from '../../components/TopicLinks.astro';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-
-export async function getStaticPaths() {
-    const { articles, topics } = await getSiteContent();
-    return topics.map((topic) => ({
-        params: { id: topic.id },
-        props: {
-            topic,
-            articles: articles.filter((article) =>
-                article.topics.some(({ id }) => id === topic.id),
-            ),
-        },
-    }));
+import type { Layout } from '../services/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TopicLinks from '../components/TopicLinks.astro';
+interface Props {
+    layout: Layout;
+    topic: Layout['space']['topics'][number];
 }
-const { topic, articles } = Astro.props;
+const { layout, topic } = Astro.props;
+const { space } = layout;
+const articles = space.articlesByTopic.get(topic.id) ?? [];
 ---
 
-<BaseLayout title={topic.data.name} description={topic.data.description}>
+<BaseLayout layout={layout} title={topic.data.name} description={topic.data.description}>
     <section class="shell page">
         <header>
             <p class="eyebrow">
-                <a href="/topics/">すべてのTopics</a>
+                <a href={space.links.topics}>{space.labels.topics}</a>
+                {topic.group && (
+                    <>
+                        {' '}
+                        / <a href={topic.group.href}>{topic.group.data.name}</a>
+                    </>
+                )}
             </p>
             <h1>{topic.data.name}</h1>
             <p>{topic.data.description}</p>
@@ -35,7 +34,7 @@ const { topic, articles } = Astro.props;
                 <article class="article-card content-row">
                     <TopicLinks topics={article.topics} />
                     <h2>
-                        <a class="content-row-link" href={`/articles/${article.id}/`}>
+                        <a class="content-row-link" href={article.href}>
                             {article.data.title}
                         </a>
                     </h2>

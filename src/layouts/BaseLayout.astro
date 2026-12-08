@@ -1,21 +1,20 @@
 ---
+import { spaceUrl } from '../services/urls';
 import LinkedMenu from '../components/LinkedMenu.astro';
 
+import type { Layout } from '../services/content';
 interface Props {
+    layout: Layout;
     title?: string;
     description?: string;
 }
-
-const { title = 'モネのブログ', description = 'モネさんが面白い話をするブログ。' } = Astro.props;
-
-const pageTitle = title === 'モネのブログ' ? title : `${title} | モネのブログ`;
-const navigation = [
-    { href: '/', label: 'Home' },
-    { href: '/articles/', label: 'Articles' },
-    { href: '/tutorials/', label: 'Tutorials' },
-    { href: '/topics/', label: 'Topics' },
-    { href: '/about/', label: 'About' },
-];
+const {
+    layout: { site, menu, space },
+    title = space.data.name,
+    description = space.data.description,
+} = Astro.props;
+const pageTitle = [...new Set([title, space.data.name, site.name])].join(' | ');
+const navigation = space.navigation;
 const path = `${Astro.url.pathname.replace(/\/$/, '')}/`;
 ---
 
@@ -31,9 +30,19 @@ const path = `${Astro.url.pathname.replace(/\/$/, '')}/`;
     <body>
         <header class="site-header">
             <div class="header-inner">
-                <a class="brand" href="/">
-                    モネのブログ
+                <a class="brand" href={spaceUrl(site.defaultSpace)}>
+                    {site.name}
                 </a>
+                <nav aria-label="Space">
+                    {menu.map((item) => (
+                        <a
+                            href={item.href}
+                            aria-current={space.links.home === item.href ? 'true' : undefined}
+                        >
+                            {item.icon} {item.name}
+                        </a>
+                    ))}
+                </nav>
                 <nav aria-label="メインナビゲーション">
                     {navigation.map(({ href, label }) => (
                         <a href={href} aria-current={path === href ? 'page' : undefined}>
@@ -186,11 +195,11 @@ const path = `${Astro.url.pathname.replace(/\/$/, '')}/`;
     }
 
     nav a:hover,
-    nav a[aria-current='page'] {
+    nav a[aria-current] {
         color: var(--accent);
     }
 
-    nav a[aria-current='page'] {
+    nav a[aria-current] {
         text-decoration: underline;
         text-decoration-color: var(--highlight);
         text-decoration-thickness: 2px;

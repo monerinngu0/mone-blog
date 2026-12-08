@@ -1,85 +1,39 @@
 # URL Management
 
-公開済みArticleのURLを維持するための仕様です。
+## 正規URL
 
-## Policy
+| 種類       | URL                           |
+| ---------- | ----------------------------- |
+| Space      | `/{space}/`                   |
+| 記事       | `/{space}/articles/{id}/`     |
+| Series     | `/{space}/series/{id}/`       |
+| Topic      | `/{space}/topics/{id}/`       |
+| TopicGroup | `/{space}/topic-groups/{id}/` |
+| 固定ページ | `/{space}/pages/{id}/`        |
 
-ArticleのURLは `/articles/<id>/` です。整理用フォルダの移動やTutorialの所属変更はURLに影響しません。一度公開したIDは履歴に残し、再利用を防ぎます。
+記事、Series、Topicの一覧は末尾の `{id}/` を省いたURLです。`main` もSpace名を含みます。記事の整理フォルダや所属Seriesを変えてもURLは変わりません。複数のSeriesから同じ正規URLにリンクします。
 
-## URL Registry
+## Registry v2
 
-台帳は `content/url-registry.json` です。
+公開URLはビルド時に自動で集めます。`content/url-registry.json` に書くのは転送規則と任意の予約だけです。
 
 ```json
 {
-  "version": 1,
-  "articles": {
-    "current-article": { "status": "active" },
-    "old-article": { "status": "redirect", "to": "current-article" },
-    "removed-article": { "status": "gone" }
-  }
+    "version": 2,
+    "redirects": {
+        "/articles/introduction/": "/main/articles/introduction/"
+    },
+    "reserved": ["/main/articles/old-name/"]
 }
 ```
 
-## Status
+- 記事を移転したら旧URLを `redirects` に追加し、既存の転送元も新URLに直接向けます。
+- 使いたくないURLは `reserved` に置きます。予約はページを生成せず、HTTP 410も返しません。
+- 削除したURLを再利用する場合は転送や予約を外します。Git履歴による永久予約はありません。過去の301がブラウザーに残る場合があります。
+- URLは先頭と末尾に `/` を付けます。現行URL、転送元、予約の衝突や、公開先が存在しない転送、転送の連鎖や循環はビルドエラーです。
 
-| Status | 意味 |
-| --- | --- |
-| `active` | 公開中のArticle |
-| `redirect` | 別の公開Articleへの転送を予定するID |
-| `gone` | 公開を終了し再利用しないID |
+開発時も転送先は公開URLに限定します。プレビュー専用の下書きURLは転送先に指定できず、開発時は転送元や予約との衝突も検出します。
 
-### active
+## 配信
 
-同じIDの公開Articleが必要です。記事が存在しない、または下書きのみの場合は不正です。
-
-### redirect
-
-元IDは再利用できません。`to` で直接 `active` のArticleを指定します。Redirectチェーンは許可されません。
-
-### gone
-
-対応するArticleは存在できず、IDを再利用できません。
-
-## Drafts
-
-新規下書きはRegistryへの登録不要です。ただし `redirect` / `gone` に予約されたIDは利用できません。公開する際に `active` の登録が必要です。
-
-## Validation
-
-ビルド時にRegistryのバージョン・構造、ID形式、状態、余分なフィールド、公開Articleとの整合性、予約済みIDの再利用、Redirect先が直接 `active` であることを検証します。
-
-GitHub Actionsでは過去のRegistryとの履歴比較も行い、以下を拒否します。
-
-- 過去のRegistry項目の削除
-- `redirect` / `gone` から `active` への復活
-
-`active` な記事を廃止する場合は、項目を削除せず `redirect` または `gone` に変更します。
-
-## Lifecycle
-
-```text
-新規下書き
-   │
-   ▼
-公開 → active
-         ├── 公開継続 → active
-         ├── 転送対象 → redirect
-         └── 公開終了 → gone
-```
-
-`redirect` / `gone` として確保したIDは公開Articleに戻せません。
-
-## Implementation Status
-
-現状実装済みなのはRegistryの構造・参照検証と、CIによる履歴比較です。
-
-**RegistryからHTTPリダイレクトを自動生成する機能は未実装です。** `gone` に対するHTTP 410応答も保証しません。実際の配信挙動はホスティング側の設定を含めて別途実装する必要があります。
-
-## Related Files
-
-- `content/url-registry.json`
-- `src/lib/url-registry.ts`
-- `scripts/check-url-registry-history.mjs`
-- `scripts/test-url-registry-history.mjs`
-- `.github/workflows/ci.yml`
+`/` は `site.yaml` の `defaultSpace` に302で転送します。旧URLは301です。開発サーバーではAstroが転送します。ビルドではCloudflare Pages向けに `dist/_redirects` を出力し、静的配信用に転送先へのリンクとmeta refreshを含むHTMLも生成します。実際のHTTPステータスは配信環境に依存します。

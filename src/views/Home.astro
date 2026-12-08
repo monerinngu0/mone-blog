@@ -1,30 +1,29 @@
 ---
-import { getSiteContent } from '../lib/content';
-import TopicLinks from '../components/TopicLinks.astro';
+import type { Layout } from '../services/content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-
-const { articles: allArticles, featuredTutorial, topics } = await getSiteContent();
-const articles = allArticles.slice(0, 5);
-const topicCounts = new Map(topics.map((topic) => [topic.id, 0]));
-for (const article of allArticles) {
-    for (const topic of article.topics) {
-        topicCounts.set(topic.id, (topicCounts.get(topic.id) ?? 0) + 1);
-    }
+import TopicLinks from '../components/TopicLinks.astro';
+interface Props {
+    layout: Layout;
 }
+const { layout } = Astro.props;
+const { space } = layout;
+const { articles: allArticles, featuredSeries, topics, articlesByTopic } = space;
+const articles = allArticles.slice(0, 5);
 ---
 
-<BaseLayout>
+<BaseLayout layout={layout}>
     <section class="hero shell">
         <h1>
-            モネのブログ<span class="hero-mark" aria-hidden="true"></span>
+            {space.data.name}
+            <span class="hero-mark" aria-hidden="true"></span>
         </h1>
-        <p class="intro">興味深い話をいっぱいしたいです。</p>
+        <p class="intro">{space.data.description}</p>
     </section>
 
     <section class="latest shell">
         <div class="section-heading">
             <h2>最新の記事</h2>
-            <a href="/articles/">すべて見る →</a>
+            <a href={space.links.articles}>すべて見る →</a>
         </div>
 
         <div class="article-list">
@@ -34,7 +33,7 @@ for (const article of allArticles) {
                     <div>
                         <TopicLinks topics={article.topics} />
                         <h3>
-                            <a class="content-row-link" href={`/articles/${article.id}/`}>
+                            <a class="content-row-link" href={article.href}>
                                 {article.data.title}
                             </a>
                         </h3>
@@ -48,37 +47,34 @@ for (const article of allArticles) {
         </div>
     </section>
 
-    <section class="home-section shell">
-        <div class="section-heading">
-            <h2>おすすめのチュートリアル</h2>
-            <a href="/tutorials/">すべて見る →</a>
-        </div>
+    {featuredSeries && (
+        <section class="home-section shell">
+            <div class="section-heading">
+                <h2>おすすめのシリーズ</h2>
+                <a href={space.links.series}>すべて見る →</a>
+            </div>
 
-        {featuredTutorial ? (
-            <a class="tutorial-row" href={`/tutorials/${featuredTutorial.id}/`}>
+            <a class="series-row" href={featuredSeries.href}>
                 <div>
-                    <h3>{featuredTutorial.data.title}</h3>
-                    <p>{featuredTutorial.data.description}</p>
+                    <h3>{featuredSeries.data.title}</h3>
+                    <p>{featuredSeries.data.description}</p>
                 </div>
-                <span>{featuredTutorial.chapters.length} 章</span>
+                <span>{featuredSeries.chapters.length} 章</span>
             </a>
-        ) : (
-            <p class="empty">おすすめのチュートリアルはまだありません。</p>
-        )}
-    </section>
-
+        </section>
+    )}
     <section class="home-section shell">
         <div class="section-heading">
             <h2>トピック</h2>
-            <a href="/topics/">すべて見る →</a>
+            <a href={space.links.topics}>すべて見る →</a>
         </div>
 
         <ul class="topic-grid">
             {topics.map((topic) => (
                 <li>
-                    <a href={`/topics/${topic.id}/`}>
+                    <a href={topic.href}>
                         <strong>{topic.data.name}</strong>
-                        <span>{topicCounts.get(topic.id)} 記事</span>
+                        <span>{articlesByTopic.get(topic.id)?.length ?? 0} 記事</span>
                     </a>
                 </li>
             ))}
@@ -192,7 +188,7 @@ for (const article of allArticles) {
         font-size: 0.85rem;
     }
 
-    .tutorial-row {
+    .series-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -202,17 +198,17 @@ for (const article of allArticles) {
         text-decoration: none;
     }
 
-    .tutorial-row h3 {
+    .series-row h3 {
         margin: 0 0 6px;
         font-size: 1.125rem;
     }
 
-    .tutorial-row p {
+    .series-row p {
         margin: 0;
         color: var(--muted);
     }
 
-    .tutorial-row > span {
+    .series-row > span {
         flex: none;
         padding: 3px 10px;
         border-radius: 999px;
@@ -268,7 +264,7 @@ for (const article of allArticles) {
             gap: 8px;
         }
 
-        .tutorial-row {
+        .series-row {
             align-items: flex-start;
             flex-direction: column;
             gap: 8px;

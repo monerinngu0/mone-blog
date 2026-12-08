@@ -1,0 +1,5 @@
+name: モネのブログ
+description: 興味深い話をいっぱいしたいです。
+labels:
+  pages/about: About
+navigation: [home, articles, series, topics, pages/about]

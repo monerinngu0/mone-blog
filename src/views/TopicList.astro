@@ -1,26 +1,43 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getSiteContent } from '../../lib/content';
-const { articles, topics } = await getSiteContent();
-const counts = new Map(topics.map((topic) => [topic.id, 0]));
-for (const article of articles) {
-    for (const topic of article.topics) counts.set(topic.id, (counts.get(topic.id) ?? 0) + 1);
+import type { Layout } from '../services/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+interface Props {
+    layout: Layout;
+    group?: Layout['space']['groups'][number];
 }
+const { layout, group } = Astro.props;
+const { space } = layout;
+const topics = group ? (space.topicsByGroup.get(group.id) ?? []) : space.topics;
 ---
 
-<BaseLayout title="Topics" description="テーマから記事を探す">
+<BaseLayout
+    layout={layout}
+    title={group?.data.name ?? space.labels.topics}
+    description={group?.data.description ?? 'テーマから記事を探す'}
+>
     <section class="shell page">
         <header>
-            <h1>トピックちゃん</h1>
-            <p>タグ漬けしてあります</p>
+            <h1>{group?.data.name ?? space.labels.topics}</h1>
+            <p>{group?.data.description ?? 'テーマから記事を探す'}</p>
         </header>
+        {group ? (
+            <a href={space.links.topics}>すべてのトピック</a>
+        ) : (
+            space.groups.length > 0 && (
+                <nav aria-label="トピックグループ">
+                    {space.groups.map((g) => (
+                        <a href={g.href}>{g.data.name}</a>
+                    ))}
+                </nav>
+            )
+        )}
         <ul class="topic-list">
             {topics.map((topic) => (
                 <li>
-                    <a href={`/topics/${topic.id}/`}>
+                    <a href={topic.href}>
                         <h2>{topic.data.name}</h2>
                         <p>{topic.data.description}</p>
-                        <span>{counts.get(topic.id)} 記事</span>
+                        <span>{space.articlesByTopic.get(topic.id)?.length ?? 0} 記事</span>
                     </a>
                 </li>
             ))}
