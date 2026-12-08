@@ -1,0 +1,4 @@
+name: モネのブログ
+description: モネさんが面白い話をするブログ。
+defaultSpace: main
+spaces: [main, problems]

@@ -1,29 +1,30 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Prerequisites from '../../components/Prerequisites.astro';
-import { getSiteContent } from '../../lib/content';
-export async function getStaticPaths() {
-    const { tutorials } = await getSiteContent();
-    return tutorials.map((tutorial) => ({ params: { id: tutorial.id }, props: { tutorial } }));
+import type { Layout } from '../services/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Prerequisites from '../components/Prerequisites.astro';
+interface Props {
+    layout: Layout;
+    series: Layout['space']['series'][number];
 }
-const { tutorial } = Astro.props;
+const { layout, series } = Astro.props;
+const { space } = layout;
 ---
 
-<BaseLayout title={tutorial.data.title} description={tutorial.data.description}>
+<BaseLayout layout={layout} title={series.data.title} description={series.data.description}>
     <section class="shell page">
-        <a href="/tutorials/">すべてのTutorials</a>
-        <h1>{tutorial.data.title}</h1>
-        <p>{tutorial.data.description}</p>
-        <Prerequisites items={tutorial.prerequisites} />
-        <p>{tutorial.chapters.length} 章</p>
-        <a class="start" href={`/articles/${tutorial.chapters[0].id}/`}>
+        <a href={space.links.series}>{space.labels.series}</a>
+        <h1>{series.data.title}</h1>
+        <p>{series.data.description}</p>
+        <Prerequisites items={series.prerequisites} />
+        <p>{series.chapters.length} 章</p>
+        <a class="start" href={series.chapters[0].href}>
             第1章から読む →
         </a>
         <ol>
-            {tutorial.chapters.map((chapter) => (
+            {series.chapters.map((chapter) => (
                 <li class="chapter-row content-row">
                     <h2>
-                        <a class="content-row-link" href={`/articles/${chapter.id}/`}>
+                        <a class="content-row-link" href={chapter.href}>
                             {chapter.data.title}
                         </a>
                     </h2>

@@ -1,34 +1,34 @@
 ---
-import type { Tutorial } from '../lib/content';
+import type { Series } from '../services/content';
 interface Props {
-    tutorial: Tutorial;
+    series: Series;
     articleId: string;
     compact?: boolean;
 }
-const { tutorial, articleId, compact = false } = Astro.props;
-const index = tutorial.chapters.findIndex(({ id }) => id === articleId);
-const previous = tutorial.chapters[index - 1];
-const next = tutorial.chapters[index + 1];
+const { series, articleId, compact = false } = Astro.props;
+const index = series.chapters.findIndex(({ id }) => id === articleId);
+const previous = series.chapters[index - 1];
+const next = series.chapters[index + 1];
 ---
 
-<nav aria-label={`${tutorial.data.title}の章ナビゲーション`}>
+<nav aria-label={`${series.data.title}の章ナビゲーション`}>
     {compact ? (
         <>
             <p>
-                <a href={`/tutorials/${tutorial.id}/`}>{tutorial.data.title}</a> · {index + 1} /{' '}
-                {tutorial.chapters.length}
+                <a href={series.href}>{series.data.title}</a> · {index + 1} /{' '}
+                {series.chapters.length}
             </p>
             <div class="adjacent">
                 <div>
                     {previous && (
-                        <a rel="prev" href={`/articles/${previous.id}/`}>
+                        <a rel="prev" href={previous.href}>
                             ← {previous.data.title}
                         </a>
                     )}
                 </div>
                 <div>
                     {next && (
-                        <a rel="next" href={`/articles/${next.id}/`}>
+                        <a rel="next" href={next.href}>
                             {next.data.title} →
                         </a>
                     )}
@@ -38,16 +38,16 @@ const next = tutorial.chapters[index + 1];
     ) : (
         <details open>
             <summary>
-                章一覧 · {index + 1} / {tutorial.chapters.length}
+                章一覧 · {index + 1} / {series.chapters.length}
             </summary>
             <p>
-                <a href={`/tutorials/${tutorial.id}/`}>{tutorial.data.title}</a>
+                <a href={series.href}>{series.data.title}</a>
             </p>
             <ol>
-                {tutorial.chapters.map((chapter) => (
+                {series.chapters.map((chapter) => (
                     <li>
                         <a
-                            href={`/articles/${chapter.id}/`}
+                            href={chapter.href}
                             aria-current={chapter.id === articleId ? 'page' : undefined}
                         >
                             {chapter.data.title}

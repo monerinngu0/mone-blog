@@ -1,7 +1,7 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import type { Layout } from '../services/content';
 interface Props {
-    topics: CollectionEntry<'topics'>[];
+    topics: Layout['space']['topics'];
 }
 const { topics } = Astro.props;
 ---
@@ -10,7 +10,7 @@ const { topics } = Astro.props;
     <ul class="topic-links" aria-label="Topics">
         {topics.map((topic) => (
             <li>
-                <a href={`/topics/${topic.id}/`}>{topic.data.name}</a>
+                <a href={topic.href}>{topic.data.name}</a>
             </li>
         ))}
     </ul>

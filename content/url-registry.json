@@ -1,8 +1,13 @@
 {
-  "version": 1,
-  "articles": {
-    "introduction": {
-      "status": "active"
-    }
-  }
+  "version": 2,
+  "redirects": {
+    "/articles/": "/main/articles/",
+    "/articles/introduction/": "/main/articles/introduction/",
+    "/tutorials/": "/main/series/",
+    "/topics/": "/main/topics/",
+    "/topics/cpp/": "/main/topics/cpp/",
+    "/topics/web/": "/main/topics/web/",
+    "/about/": "/main/pages/about/"
+  },
+  "reserved": []
 }

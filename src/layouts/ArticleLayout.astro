@@ -1,35 +1,35 @@
 ---
 import Prose from '../components/Prose.astro';
-import type { CollectionEntry } from 'astro:content';
 import TopicLinks from '../components/TopicLinks.astro';
 import BaseLayout from './BaseLayout.astro';
-import TutorialNav from '../components/TutorialNav.astro';
-import type { Tutorial, Prerequisite } from '../lib/content';
+import SeriesNav from '../components/SeriesNav.astro';
+import type { Layout } from '../services/content';
 import Prerequisites from '../components/Prerequisites.astro';
 
 interface Props {
-    title: string;
-    description: string;
-    publishedAt: Date;
-    updatedAt?: Date;
-    topics: CollectionEntry<'topics'>[];
-    prerequisites: Prerequisite[];
-    articleId: string;
-    tutorial?: Tutorial;
+    layout: Layout;
+    article: Layout['space']['articles'][number];
 }
-
-const { title, description, publishedAt, updatedAt, topics, prerequisites, articleId, tutorial } =
-    Astro.props;
-
+const { layout, article } = Astro.props;
+const {
+    id: articleId,
+    topics,
+    prerequisites,
+    related,
+    data: { title, description, publishedAt, updatedAt },
+} = article;
+const memberships = layout.space.seriesByArticle.get(articleId) ?? [];
 const formatDate = (date: Date) =>
     new Intl.DateTimeFormat('ja-JP', { dateStyle: 'long' }).format(date);
 ---
 
-<BaseLayout title={title} description={description}>
-    <div class:list={['reading shell', { 'with-tutorial': !!tutorial }]}>
-        {tutorial && (
+<BaseLayout layout={layout} title={title} description={description}>
+    <div class:list={['reading shell', { 'with-series': memberships.length > 0 }]}>
+        {memberships.length > 0 && (
             <aside class="chapter-sidebar">
-                <TutorialNav tutorial={tutorial} articleId={articleId} />
+                {memberships.map((series) => (
+                    <SeriesNav series={series} articleId={articleId} />
+                ))}
             </aside>
         )}
         <article class="article">
@@ -48,7 +48,21 @@ const formatDate = (date: Date) =>
             <Prose>
                 <slot />
             </Prose>
-            {tutorial && <TutorialNav tutorial={tutorial} articleId={articleId} compact />}
+            {related.length > 0 && (
+                <aside>
+                    <h2>関連記事</h2>
+                    <ul>
+                        {related.map((link) => (
+                            <li>
+                                <a href={link.href}>{link.text}</a>
+                            </li>
+                        ))}
+                    </ul>
+                </aside>
+            )}
+            {memberships.map((series) => (
+                <SeriesNav series={series} articleId={articleId} compact />
+            ))}
         </article>
     </div>
 </BaseLayout>
@@ -65,7 +79,7 @@ const formatDate = (date: Date) =>
         min-width: 0;
     }
     @media (min-width: 1000px) {
-        .reading.with-tutorial {
+        .reading.with-series {
             max-width: 1100px;
             display: grid;
             grid-template-columns: 250px minmax(0, 1fr);

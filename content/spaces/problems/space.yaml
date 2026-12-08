@@ -1,0 +1,7 @@
+name: 競プロ問題解説
+description: 競技プログラミングの問題をコンテストや解法から探せます。
+labels:
+  articles: 問題解説
+  series: シリーズ
+  topics: トピック
+navigation: [home, articles, series, topics]

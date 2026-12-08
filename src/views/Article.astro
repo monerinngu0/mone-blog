@@ -1,0 +1,15 @@
+---
+import type { Layout } from '../services/content';
+import { render } from 'astro:content';
+import ArticleLayout from '../layouts/ArticleLayout.astro';
+interface Props {
+    layout: Layout;
+    article: Layout['space']['articles'][number];
+}
+const { layout, article } = Astro.props;
+const { Content } = await render(article);
+---
+
+<ArticleLayout layout={layout} article={article}>
+    <Content />
+</ArticleLayout>

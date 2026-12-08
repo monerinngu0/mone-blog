@@ -1,0 +1,34 @@
+---
+import { getSiteContent } from '../services/routes';
+import Home from '../views/Home.astro';
+import Page from '../views/Page.astro';
+import Article from '../views/Article.astro';
+import ArticleList from '../views/ArticleList.astro';
+import Topic from '../views/Topic.astro';
+import TopicList from '../views/TopicList.astro';
+import Series from '../views/Series.astro';
+import SeriesList from '../views/SeriesList.astro';
+
+export async function getStaticPaths() {
+    const { routes, redirects } = await getSiteContent();
+    const params = (path: string) => ({ path: path.slice(1, -1) || undefined });
+    return [
+        ...routes.map((route) => ({ params: params(route.href), props: { route } })),
+        ...redirects.map((redirect) => ({ params: params(redirect.from), props: { redirect } })),
+    ];
+}
+const props = Astro.props;
+if (props.redirect) return Astro.redirect(props.redirect.to, props.redirect.status);
+const { route } = props;
+const { layout } = route;
+---
+
+{route.view === 'home' && <Home layout={layout} />}
+{route.view === 'page' && <Page layout={layout} page={route.page} />}
+{route.view === 'articles' && <ArticleList layout={layout} />}
+{route.view === 'article' && <Article layout={layout} article={route.article} />}
+{route.view === 'series' && <SeriesList layout={layout} />}
+{route.view === 'seriesDetail' && <Series layout={layout} series={route.series} />}
+{route.view === 'topics' && <TopicList layout={layout} />}
+{route.view === 'group' && <TopicList layout={layout} group={route.group} />}
+{route.view === 'topic' && <Topic layout={layout} topic={route.topic} />}

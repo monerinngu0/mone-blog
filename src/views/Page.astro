@@ -1,18 +1,21 @@
 ---
-import { getEntry, render } from 'astro:content';
+import type { Layout } from '../services/content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { render } from 'astro:content';
 import Prose from '../components/Prose.astro';
-
-const about = await getEntry('pages', 'about');
-if (!about) throw new Error('About requires content/pages/about/index.mdx');
-const { Content } = await render(about);
+interface Props {
+    layout: Layout;
+    page: Layout['space']['pages'][number];
+}
+const { layout, page } = Astro.props;
+const { Content } = await render(page);
 ---
 
-<BaseLayout title={about.data.title} description={about.data.description}>
+<BaseLayout layout={layout} title={page.data.title} description={page.data.description}>
     <article class="shell about">
         <header>
-            <h1>{about.data.title}</h1>
-            <p>{about.data.description}</p>
+            <h1>{page.data.title}</h1>
+            <p>{page.data.description}</p>
         </header>
         <Prose>
             <Content />
