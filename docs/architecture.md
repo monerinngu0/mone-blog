@@ -6,8 +6,8 @@
 
 1. `src/content.config.ts` が共通のコレクションを定義します。`src/loaders/articles.ts` は整理フォルダと移動時のキャッシュを扱います。
 2. `src/core/identity.ts` がコレクション内のキーを `space:id` に統一します。
-3. `src/services/content.ts` がSpaceごとに所属を解決し、前提記事と関連記事だけは全記事の索引を引きます。下書きも検証してから表示対象を決め、記事からSeries、Topicから記事、TopicGroupからTopicへの逆引き表を作ります。
-4. `src/services/routes.ts` が一覧と詳細のルートを列挙します。`src/services/routing.ts` はURLの衝突と転送先を検証します。
+3. `src/services/content.ts` がAstroからデータを読み込みます。`src/services/repository.ts` の `buildRepository` は `includeDrafts` を受け取り、Spaceごとに所属を解決し、前提記事と関連記事だけは全記事の索引を引きます。下書きも検証してから表示対象を決め、記事からSeries、Topicから記事、TopicGroupからTopicへの逆引き表を作ります。
+4. `src/services/urls.ts` にURLの生成規則を集約します。`src/services/manifest.ts` が公開ルートとプレビュー用ルートを分け、`src/services/routes.ts` が環境に応じて選びます。`src/services/routing.ts` はURLの衝突と転送先を検証します。
 5. `src/pages/[...path].astro` が各ルートを `src/views/` の画面に割り当てます。`src/pages/[file].ts` は同じ転送規則からCloudflare用の `_redirects` を生成します。
 
 ## 表示

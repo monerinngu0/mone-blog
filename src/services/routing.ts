@@ -1,6 +1,12 @@
+import { spaceUrl } from './urls.ts';
 type Registry = { version: number; redirects: Record<string, string>; reserved?: string[] };
 
-export function validateRoutes(paths: Iterable<string>, defaultSpace: string, registry: Registry) {
+export function validateRoutes(
+    paths: Iterable<string>,
+    defaultSpace: string,
+    registry: Registry,
+    previewOnly: Iterable<string> = [],
+) {
     const { version, redirects, reserved = [] } = registry;
     if (
         version !== 2 ||
@@ -19,8 +25,10 @@ export function validateRoutes(paths: Iterable<string>, defaultSpace: string, re
     }
     for (const path of paths) claim(path);
     const active = new Set(occupied);
+    // Preview paths still occupy URLs but cannot be redirect destinations.
+    for (const path of previewOnly) claim(path);
     for (const path of reserved) claim(path);
-    const rules = [['/', `/${defaultSpace}/`], ...Object.entries(redirects)];
+    const rules = [['/', spaceUrl(defaultSpace)], ...Object.entries(redirects)];
     for (const [from, to] of rules) {
         claim(from);
         if (!active.has(to))

@@ -4,8 +4,9 @@ interface Props {
     series: Series;
     articleId: string;
     compact?: boolean;
+    collapsed?: boolean;
 }
-const { series, articleId, compact = false } = Astro.props;
+const { series, articleId, compact = false, collapsed = false } = Astro.props;
 const index = series.chapters.findIndex(({ id }) => id === articleId);
 const previous = series.chapters[index - 1];
 const next = series.chapters[index + 1];
@@ -36,9 +37,9 @@ const next = series.chapters[index + 1];
             </div>
         </>
     ) : (
-        <details open>
+        <details open={!collapsed}>
             <summary>
-                章一覧 · {index + 1} / {series.chapters.length}
+                {collapsed ? series.data.title : '章一覧'} · {index + 1} / {series.chapters.length}
             </summary>
             <p>
                 <a href={series.href}>{series.data.title}</a>

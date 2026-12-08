@@ -27,9 +27,16 @@ const formatDate = (date: Date) =>
     <div class:list={['reading shell', { 'with-series': memberships.length > 0 }]}>
         {memberships.length > 0 && (
             <aside class="chapter-sidebar">
-                {memberships.map((series) => (
-                    <SeriesNav series={series} articleId={articleId} />
-                ))}
+                {memberships.length === 1 ? (
+                    <SeriesNav series={memberships[0]} articleId={articleId} />
+                ) : (
+                    <details class="series-list">
+                        <summary>所属シリーズの目次（{memberships.length}件）</summary>
+                        {memberships.map((series) => (
+                            <SeriesNav series={series} articleId={articleId} collapsed />
+                        ))}
+                    </details>
+                )}
             </aside>
         )}
         <article class="article">
@@ -68,6 +75,12 @@ const formatDate = (date: Date) =>
 </BaseLayout>
 
 <style>
+    .series-list > summary {
+        cursor: pointer;
+        color: var(--accent);
+        font-weight: 650;
+        margin-bottom: 1rem;
+    }
     .reading {
         max-width: 780px;
         padding-top: var(--page-top);

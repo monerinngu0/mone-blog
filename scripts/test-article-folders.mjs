@@ -148,6 +148,8 @@ Body
 
         const read = (path) => readFile(at('dist', path, 'index.html'), 'utf8');
         assert.match(html, /Another series/);
+        assert.match(html, /所属シリーズの目次（2件）/);
+        assert.doesNotMatch(html, /<details[^>]*\sopen(?:\s|=|>)/);
         assert.match(html, /rel="prev"/);
         assert.match(html, /rel="next"/);
         const local = await read('problems/articles/vector-introduction');

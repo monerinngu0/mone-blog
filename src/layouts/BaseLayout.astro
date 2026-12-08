@@ -1,4 +1,5 @@
 ---
+import { spaceUrl } from '../services/urls';
 import LinkedMenu from '../components/LinkedMenu.astro';
 
 import type { Layout } from '../services/content';
@@ -29,7 +30,7 @@ const path = `${Astro.url.pathname.replace(/\/$/, '')}/`;
     <body>
         <header class="site-header">
             <div class="header-inner">
-                <a class="brand" href={`/${site.defaultSpace}/`}>
+                <a class="brand" href={spaceUrl(site.defaultSpace)}>
                     {site.name}
                 </a>
                 <nav aria-label="Space">
